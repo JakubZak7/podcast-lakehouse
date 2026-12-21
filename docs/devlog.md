@@ -1,10 +1,79 @@
-## 2026-12-21
-- Wybór tematu: podcasty i audycje + transkrypcja (RTX 4070, termin 15.01).
-- Postawiona infrastruktura: PostgreSQL, Redis, magazyn S3 w Docker Compose.
-- Problemy:
-  - błąd YAML "did not find expected '-' indicator" – brak cudzysłowu
-    w linii 44; parser wskazał linię 42 (początek bloku), nie miejsce błędu
-  - healthcheck MinIO przez curl nie zadziałałby – nowe obrazy nie mają curl
-  - obrazy MinIO zniknęły z rejestrów → przejście na RustFS (ADR 0001)
-- Wniosek: przypinanie wersji obrazów + sprawdzanie, czy obraz istnieje,
-  zanim zbuduje się na nim architekturę.
+## 2026-12-21, gdzieś koło 22 xD
+
+**Cel:** wybrać temat i postawić podstawowe usługi.
+
+- Temat: podcasty i audycje radiowe + transkrypcja audio
+  (RTX 4070 12 GB, 350 GB dysku + 400 GB Google Drive, 1 osoba, termin 15.01).
+- Docker Compose: PostgreSQL 16, Redis 7, magazyn S3.
+
+**Problemy:**
+- Błąd YAML `did not find expected '-' indicator` – brak cudzysłowu w linii 44.
+  Parser wskazał linię 42 (początek bloku), a nie miejsce błędu.
+- Healthcheck MinIO przez `curl` by nie działał – nowe obrazy nie mają curl.
+- Obrazy MinIO zniknęły z Docker Hub i quay.io (firma wycofała darmowe obrazy).
+  Przetestowane alternatywy: SeaweedFS (S3 przyjmował zapytania bez klucza)
+  i RustFS (działa, odrzuca zapytania bez klucza) → wybór RustFS (ADR 0001).
+
+**Wnioski:**
+- Przypinać wersje obrazów i sprawdzać, czy obraz istnieje, zanim zbuduje się
+  na nim architekturę.
+- Trzymać się standardowych interfejsów (S3), żeby dało się wymienić dostawcę.
+
+---
+
+## 2026-12-21, 00:10
+
+**Cel:** projekt Django połączony z bazą, pierwsze modele.
+
+- Django 5.2 lokalnie w venv, połączenie z PostgreSQL w Dockerze przez `.env`.
+- Aplikacja `catalog`, modele: `Source`, `Podcast`, `Episode`, `FetchRun`.
+- Panel admina z filtrami i wyszukiwarką.
+
+**Problemy:**
+- `ModuleNotFoundError: No module named 'catalog'` – dopisałem aplikację do
+  `INSTALLED_APPS` przed `startapp`. Każda komenda `manage.py` najpierw ładuje
+  aplikacje z listy.
+- `NameError: name 'Kind' is not defined` – złe wcięcie, pola modelu `Source`
+  wpadły do wnętrza klasy `Kind`.
+- `runserver` przestał działać po zamknięciu terminala – serwer działa tylko
+  w otwartym oknie.
+
+**Decyzje:**
+- `Podcast` unikalny w obrębie źródła `(source, external_id)`, nie globalnie –
+  łączenie duplikatów między źródłami to osobny krok ETL.
+- `Episode` ma na razie 4 statusy; stany pośrednie (downloading, transcribing)
+  dodam, gdy pojawią się równoległe workery.
+
+---
+
+## 2026-12-22, 00:45
+
+**Cel:** pierwsze źródło danych end-to-end, celowo naiwnie (synchronicznie).
+
+- `PodcastRecord` – wspólny format rekordu dla wszystkich źródeł.
+- `BaseConnector` – interfejs: `fetch()` (sieć) i `parse()` (tłumaczenie danych).
+- `ITunesConnector` – wyszukiwanie po hasłach z `Source.config["terms"]`.
+- Rejestr `CONNECTORS` (slug → klasa) i komenda `python manage.py fetch_source <slug>`.
+
+**Wyniki:**
+- 2 hasła (historia, nauka) → 155 podcastów (100 + 55), czas 0,8 s.
+- Drugie uruchomienie: `nowe=0` → idempotencja działa (`update_or_create`).
+
+**Problemy:**
+- `NotImplementedError` z `base.py` mimo dopisanego `parse` – konsola
+  `manage.py shell` trzymała starą wersję modułu. Po zmianie kodu restart konsoli.
+- Zapomniałem liczników i ustawienia statusu SUCCESS – dane zapisały się
+  poprawnie, ale `FetchRun` raportował `running` i 0 rekordów.
+  Zostawiłem ten wpis w bazie jako dowód błędu.
+
+**Obserwacje o źródle:**
+- Max 100 wyników na hasło, mimo `limit=200`.
+- Brak informacji o języku (`country` to kraj sklepu, nie język podcastu).
+- 1 podcast bez `feed_url` → nie da się pobrać jego odcinków.
+
+**Wnioski:**
+- Kod mierzący (liczniki, statusy) trzeba testować tak samo jak kod, który
+  „coś robi” – inaczej pomiary będą fałszywe.
+- Traceback pokazuje plik, z którego pochodzi błąd – to często wskazuje przyczynę.
+
+**Następny krok:** pomiar z 10 hasłami (czas, duplikaty między hasłami).
