@@ -130,3 +130,14 @@
 **Uwagi:**
 - Po poprawce parsera 304 nie pobierze feedu ponownie – trzeba przetworzyć
   pliki z S3 albo wyczyścić `feed_etag` i `feed_last_modified`.
+
+
+## 2026-12-22
+
+**Cel:** sprawdzić źródła (etap 2).
+
+- Karty w `docs/sources.md`: Polskie Radio, Radio Kraków, Radio 357,
+  Nowy Świat, iTunes, RSS.
+- Radio 357 ma ukryte API z listą bez logowania.
+- Polskie Radio w regulaminie zabrania zapisywania materiałów.
+- Zostały Podcast Index i Spotify/Apple.
