@@ -77,7 +77,7 @@
 - Traceback pokazuje plik, z którego pochodzi błąd – to często wskazuje przyczynę.
 
 
-## 2026-12-22, 15:00
+## 2026-12-22, 13:00
 
 **Cel:** pomiar pierwszego źródła na większej liczbie haseł.
 
@@ -92,3 +92,22 @@
   ile zajmuje sieć, a ile zapis do bazy.
 
 **Następny krok:** pobieranie odcinków z RSS.
+
+
+## 2026-12-22, 15:15–16:00
+
+**Cel:** pobieranie odcinków z RSS.
+
+- `catalog/connectors/rss.py` (parser) i komenda `fetch_episodes`.
+
+**Wyniki:**
+- 5 feedów: 617 odcinków, 6,9 s; powtórka: nowe=0, 6,0 s.
+- 20 feedów: 2429 odcinków, 22,4 s, 1 błąd.
+- 100 feedów: 17 504 odcinki, 154 s, 1 błąd (404, martwy feed).
+- Audio: ok. 953 GB (16 368 odcinków z rozmiarem), ok. 13 700 h nagrań.
+
+**Wnioski:**
+- Całe audio się nie zmieści (mam 750 GB) – trzeba wybierać odcinki.
+- Powtórka bez nowości trwa prawie tyle samo co pierwszy import.
+
+**Następny krok:** równoległe pobieranie (Celery + Redis).
