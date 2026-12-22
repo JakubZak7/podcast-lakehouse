@@ -94,7 +94,7 @@
 **Następny krok:** pobieranie odcinków z RSS.
 
 
-## 2026-12-22, 15:15–16:00
+## 2026-12-22, 15:15
 
 **Cel:** pobieranie odcinków z RSS.
 
@@ -111,3 +111,22 @@
 - Powtórka bez nowości trwa prawie tyle samo co pierwszy import.
 
 **Następny krok:** równoległe pobieranie (Celery + Redis).
+
+
+## 2026-12-22, 16:15
+
+**Cel:** dokończyć etap 3: surowy XML w S3 i pobieranie przyrostowe.
+
+- `catalog/storage.py` (boto3 + RustFS), klucze `rss/<id>/<czas UTC>.xml`.
+- Pola `feed_etag` i `feed_last_modified`, obsługa odpowiedzi 304.
+
+**Wyniki (5 feedów, Wi-Fi):**
+- z pobraniem treści: 6,7–8,2 s; wszystko 304: 0,9 s.
+- Koszt zapisu do S3 niemierzalny przy takim rozrzucie – powtórzyć na kablu.
+
+**Problemy:**
+- `client.put` zamiast `put_object`.
+
+**Uwagi:**
+- Po poprawce parsera 304 nie pobierze feedu ponownie – trzeba przetworzyć
+  pliki z S3 albo wyczyścić `feed_etag` i `feed_last_modified`.

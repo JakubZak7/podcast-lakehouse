@@ -33,6 +33,8 @@ class Podcast(TimeStampedModel):
     author = models.CharField(max_length=255, blank=True)
     description = models.TextField(blank=True)
     feed_url = models.URLField(max_length=1000, blank=True)
+    feed_etag = models.CharField(max_length=255, blank=True)
+    feed_last_modified = models.CharField(max_length=100, blank=True)
     website_url = models.URLField(max_length=1000, blank=True)
     image_url = models.URLField(max_length=1000, blank=True)
     language = models.CharField(max_length=20, blank=True)
