@@ -76,4 +76,19 @@
   „coś robi” – inaczej pomiary będą fałszywe.
 - Traceback pokazuje plik, z którego pochodzi błąd – to często wskazuje przyczynę.
 
-**Następny krok:** pomiar z 10 hasłami (czas, duplikaty między hasłami).
+
+## 2026-12-22, 15:00
+
+**Cel:** pomiar pierwszego źródła na większej liczbie haseł.
+
+**Wyniki (10 haseł):**
+- widziane=594, nowe=429, czas=7,2 s; w bazie 584 unikalne podcasty.
+- Duplikaty między hasłami: ok. 10 (1,7%).
+- Dla porównania 2 hasła: 155 podcastów, 0,8 s.
+
+**Wnioski:**
+- Hasła tematyczne słabo się pokrywają, więc nowe hasła dają głównie nowe podcasty.
+- Czas rośnie szybciej niż liczba haseł (5x haseł, 9x czasu) – do zbadania,
+  ile zajmuje sieć, a ile zapis do bazy.
+
+**Następny krok:** pobieranie odcinków z RSS.

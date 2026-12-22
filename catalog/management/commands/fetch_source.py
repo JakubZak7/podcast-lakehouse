@@ -38,7 +38,7 @@ class Command(BaseCommand):
                     )
                     run.items_seen += 1
                     run.items_new += int(created)
-                run.status = FetchRun.Status.SUCCESS
+            run.status = FetchRun.Status.SUCCESS
         except Exception as exc:
             run.status = FetchRun.Status.FAILED
             run.error = repr(exc)
